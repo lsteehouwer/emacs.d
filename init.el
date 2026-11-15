@@ -327,11 +327,18 @@ Function lifted from Doom Emacs."
   :demand
   :init (global-anzu-mode))
 
-;; Comment out lines the evil way
-(use-package evil-nerd-commenter
+(use-package newcomment
+  :ensure nil
   :general
-  (general-nvmap
-    "C-/" 'evilnc-comment-operator))
+  (general-nmap
+    "C-/" 'ls/comment-line)
+  (general-vmap
+    "C-/" 'comment-or-uncomment-region)
+  :config
+  (defun ls/comment-line ()
+    (interactive)
+    (save-excursion (comment-line 1)))
+  (setq comment-empty-lines t))
 
 ;; Move lines and regions up or down
 (use-package drag-stuff
