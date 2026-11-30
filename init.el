@@ -1,59 +1,20 @@
 ;; -*- lexical-binding: t; -*-
 
-(defvar elpaca-installer-version 0.12)
-(defvar elpaca-directory (expand-file-name "elpaca/" ls/cache-directory))
-(defvar elpaca-builds-directory (expand-file-name "builds/" elpaca-directory))
-(defvar elpaca-sources-directory (expand-file-name "sources/" elpaca-directory))
-(defvar elpaca-order '(elpaca :repo "https://github.com/progfolio/elpaca.git"
-                              :ref nil :depth 1 :inherit ignore
-                              :files (:defaults "elpaca-test.el" (:exclude "extensions"))
-                              :build (:not elpaca-activate)))
-(let* ((repo  (expand-file-name "elpaca/" elpaca-sources-directory))
-       (build (expand-file-name "elpaca/" elpaca-builds-directory))
-       (order (cdr elpaca-order))
-       (default-directory repo))
-  (add-to-list 'load-path (if (file-exists-p build) build repo))
-  (unless (file-exists-p repo)
-    (make-directory repo t)
-    (when (<= emacs-major-version 28) (require 'subr-x))
-    (condition-case-unless-debug err
-        (if-let* ((buffer (pop-to-buffer-same-window "*elpaca-bootstrap*"))
-                  ((zerop (apply #'call-process `("git" nil ,buffer t "clone"
-                                                  ,@(when-let* ((depth (plist-get order :depth)))
-                                                      (list (format "--depth=%d" depth) "--no-single-branch"))
-                                                  ,(plist-get order :repo) ,repo))))
-                  ((zerop (call-process "git" nil buffer t "checkout"
-                                        (or (plist-get order :ref) "--"))))
-                  (emacs (concat invocation-directory invocation-name))
-                  ((zerop (call-process emacs nil buffer nil "-Q" "-L" "." "--batch"
-                                        "--eval" "(byte-recompile-directory \".\" 0 'force)")))
-                  ((require 'elpaca))
-                  ((elpaca-generate-autoloads "elpaca" repo)))
-            (progn (message "%s" (buffer-string)) (kill-buffer buffer))
-          (error "%s" (with-current-buffer buffer (buffer-string))))
-      ((error) (warn "%s" err) (delete-directory repo 'recursive))))
-  (unless (require 'elpaca-autoloads nil t)
-    (require 'elpaca)
-    (elpaca-generate-autoloads "elpaca" repo)
-    (let ((load-source-file-function nil)) (load "./elpaca-autoloads"))))
-(add-hook 'after-init-hook #'elpaca-process-queues)
-(elpaca `(,@elpaca-order))
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+
+(setopt use-package-always-ensure t
+        use-package-always-defer t
+        use-package-expand-minimally t)
 
 ;; Activate GCMH as soon as possible to reap its benefits as soon as possible
-(elpaca gcmh
+(use-package gcmh
+  :demand t
+  :config
   (gcmh-mode +1))
-
-;; Install use-package and configure it
-(elpaca elpaca-use-package
-  (elpaca-use-package-mode)
-  (setq use-package-always-ensure t
-        use-package-always-defer t
-        use-package-expand-minimally t
-        use-package-compute-statistics nil))
 
 ;; Use general for registering key bindings
 (use-package general
-  :ensure (:wait t)
   :demand t
   :config
   (general-evil-setup)
@@ -264,12 +225,14 @@
 (ls/general-define-i3-keys)
 
 (use-package ultra-scroll
-  :ensure '(:host github :repo "jdtsmith/ultra-scroll")
+  ;; :ensure '(:host github :repo "jdtsmith/ultra-scroll")
+  :vc "https://github.com/jdtsmith/ultra-scroll"
   :init (ultra-scroll-mode +1))
 
 ;; Don't make window contents jump up when opening the minibuffer
 (use-package stillness-mode
-  :ensure '(:host github :repo "neeasade/stillness-mode.el")
+  ;; :ensure '(:host github :repo "neeasade/stillness-mode.el")
+  :vc "https://github.com/neeasade/stillness-mode.el"
   :init (stillness-mode))
 
 ;; EDITOR BEHAVIOR ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
@@ -473,7 +436,6 @@ Function lifted from Doom Emacs."
 
 ;; A better IComplete vertical
 (use-package vertico
-  :ensure (:files ("*.el" "extensions/*.el"))
   :bind (:map vertico-map
               (("C-j" . vertico-next)
                ("C-k" . vertico-previous)
@@ -569,7 +531,6 @@ Function lifted from Doom Emacs."
 
 ;; Magit is the best git client. Full stop.
 (use-package magit
-  :ensure (:host github :repo "magit/magit" :tag "v4.7.1")
   :config (add-hook 'after-save-hook 'magit-after-save-refresh-status)
   :general
   (leader-keys
@@ -579,7 +540,6 @@ Function lifted from Doom Emacs."
     "g l"        '(magit-log :wk "log")))
 
 (use-package transient
-  :ensure (:host github :repo "magit/transient" :tag "v0.13.8")
   :general
   (:keymaps 'transient-map "<escape>" #'transient-quit-one)
   :config

@@ -13,4 +13,5 @@
 (push '(vertical-scroll-bars) default-frame-alist)
 (push '(fullscreen . maximized) default-frame-alist)
 
-(setq package-enable-at-startup nil)
+(setopt package-user-dir (expand-file-name "packages/elpa" ls/cache-directory))
+(setopt package-gnupghome-dir (expand-file-name "packages/gnupg" ls/cache-directory))
