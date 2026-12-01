@@ -579,7 +579,6 @@ Function lifted from Doom Emacs."
 
 ;; Notemaking with denote
 (use-package denote
-  :demand t
   :general
   (leader-keys
     "n"   '(:ignore t :wk "notes")
@@ -607,6 +606,7 @@ Function lifted from Doom Emacs."
     "C-k"   'ls/xeft-normal-state-and-previous
     "C-p"   'ls/xeft-normal-state-and-previous)
   :config
+  (require 'denote)
   (defun ls/xeft-normal-state-and-next ()
     "Enter evil's normal state and move to the next xeft entry"
     (interactive)
