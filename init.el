@@ -806,11 +806,11 @@ the different kinds of visual states"
 
 (use-package sh-script
   :ensure nil
-  :config (setq sh-basic-offset 2))
+  :config (setopt sh-basic-offset 2))
 
 (use-package ruby-mode
   :ensure nil
-  :config (setq ruby-insert-encoding-magic-comment nil))
+  :config (setopt ruby-insert-encoding-magic-comment nil))
 
 (use-package yard-mode
   :hook ((ruby-mode ruby-ts-mode) . yard-mode))
@@ -818,6 +818,14 @@ the different kinds of visual states"
 (use-package haml-mode)
 
 (use-package yaml-mode)
+
+(use-package js
+  :ensure nil
+  :config (setopt js-indent-level 2))
+
+(use-package css-mode
+  :ensure nil
+  :config (setopt css-indent-offset 2))
 
 (use-package dockerfile-mode
   :mode "Dockerfile\\'")
